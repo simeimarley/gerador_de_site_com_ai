@@ -86,22 +86,23 @@ async function gerarCodigo() {
 
 
 /* Bloco abaixo gerado com ajuda do gemini */
+/* Bloco modificado para rodar o Gemini de forma segura via Vercel */
 /*
 async function gerarCodigo() {
     let textarea = document.querySelector(".texto-pagina").value;
-    let minhaChaveGemini = "PONHA SUA CHAVE AQUI";   PONHA SUA CHAVE DA API AQUI DA GEMINI "https://aistudio.google.com/prompts/new_chat" 
-    let endereco = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${minhaChaveGemini}`;
+    
+    // Aponta para a nova rota segura que criamos para o Gemini
+    let enderecoServidor = "/api/generateGemini"; 
 
-    // Pegamos os elementos da tela para manipular o estado de carregamento
+    // Elementos da tela para manipular o estado de carregamento
     let botao = document.querySelector("button");
     let espacoCodigo = document.querySelector(".bloco-codigo");
     let espacoSite = document.querySelector(".bloco-site");
 
     // === PASSO 1: ATIVAR O CARREGAMENTO ===
-    botao.disabled = true; // Desativa o botão para evitar cliques duplos
-    botao.innerText = "⏳ Gerando..."; // Muda o texto do botão
+    botao.disabled = true; 
+    botao.innerText = "⏳ Gerando..."; 
     
-    // Coloca uma mensagem amigável nos blocos enquanto a IA pensa
     espacoCodigo.textContent = "A Inteligência Artificial está escrevendo as linhas de código... 🧠💻";
     espacoSite.srcdoc = `
         <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; font-family:sans-serif; color:#71717a; background:#1e1e1e;">
@@ -111,24 +112,14 @@ async function gerarCodigo() {
     `;
 
     try {
-        let resposta = await fetch(endereco, {
+        // Envia os dados para o seu próprio servidor na Vercel
+        let resposta = await fetch(enderecoServidor, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                "systemInstruction": {
-                    "parts": [
-                        { "text": `Você é um Programador expert em criar sites modernos, elegantes e TOTALMENTE RESPONSIVOS (mobile-friendly). Você recebe um tema de negócio e cria uma página completa usando HTML e CSS. Regras obrigatórias: 1) Não use arquivos externos de CSS, escreva todo o CSS dentro de uma tag <style> no <head> do HTML. 2) Certifique-se de incluir a tag <meta name="viewport" content="width=device-width, initial-scale=1.0"> no <head>. 3) O layout deve ser fluido, usando Flexbox e Media Queries (@media) no CSS para que o site fique perfeito tanto em computadores quanto em telas de celulares. 4) Use emojis de forma inteligente nos títulos e botões. 5) Para as imagens (tags <img>), use o serviço LoremFlickr no formato: 'https://loremflickr.com/800/500/palavra-em-ingles'. 6) Responda APENAS com o código HTML puro, sem explicações e sem markdown.` }
-                    ]
-                },
-                "contents": [
-                    {
-                        "parts": [
-                            { "text": textarea }
-                        ]
-                    }
-                ]
+                "promptUsuario": textarea
             })
         });
 
@@ -138,6 +129,7 @@ async function gerarCodigo() {
             throw new Error(`Erro na API: ${dados.error?.message || 'Problema desconhecido'}`);
         }
 
+        // A leitura dos dados que vêm do back-end continua igual ao padrão do Gemini
         let resultado = dados.candidates[0].content.parts[0].text;
 
         // === PASSO 2: EXIBIR O RESULTADO ===
@@ -146,11 +138,11 @@ async function gerarCodigo() {
 
     } catch (erro) {
         console.error("Ocorreu um erro real aqui:", erro);
-        espacoCodigo.textContent = "Ops! Ocorreu um erro ao gerar o código.";
+        espacoCodigo.textContent = "Ops! Ocorreu um erro ao gerar o código através do servidor.";
     } finally {
-        // === PASSO 3: LIMPAR O CARREGAMENTO (Roda dando certo ou errado) ===
-        botao.disabled = false; // Reativa o botão
-        botao.innerText = "⚡️Gerar"; // Devolve o texto original
+        // === PASSO 3: LIMPAR O CARREGAMENTO ===
+        botao.disabled = false; 
+        botao.innerText = "⚡️Gerar"; 
     }
 }
 */
