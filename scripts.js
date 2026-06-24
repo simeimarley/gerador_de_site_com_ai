@@ -17,8 +17,8 @@ Algoritmo - Receita de BOLO
     JavaScript - script
 */
 
-/* abaixo cod que funciona com groq */
-let endereco = "https://api.groq.com/openai/v1/chat/completions"
+/* abaixo cod modificado para conversar com a rota segura da Vercel */
+let enderecoServidor = "/api/generate"; // Aponta para a pasta e arquivo criados
 
 let prompt = `Você é um designer web premiado e Programador. 
 Crie uma landing page COMPLETA e VISUALMENTE IMPRESSIONANTE para o negócio descrito.
@@ -41,47 +41,45 @@ Crie uma landing page COMPLETA e VISUALMENTE IMPRESSIONANTE para o negócio desc
                     - Depoimento de cliente
                     - Footer com contato
 
-Todo o conteúdo em português, criativo e específico para o negócio.`
-
-
+Todo o conteúdo em português, criativo e específico para o negócio.`;
 
 // Clicou no Botão GERAR - Chama essa função
 async function gerarCodigo() {
+    let textarea = document.querySelector(".texto-pagina").value;
 
+    // Elementos visuais para feedback (caso queira usar o estado de carregamento depois)
+    let espacoCodigo = document.querySelector(".bloco-codigo");
+    let espacoSite = document.querySelector(".bloco-site");
 
-    let textarea = document.querySelector(".texto-pagina").value
+    try {
+        // Agora o fetch envia as informações para o seu próprio back-end na Vercel
+        let resposta = await fetch(enderecoServidor, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                "promptUsuario": textarea,
+                "promptSistema": prompt
+            }),
+        });
 
+        let dados = await resposta.json();
 
-    let resposta = await fetch(endereco, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer PONHA SUA CHAVE AQUI" /* PONHA SUA CHAVE DA API AQUI DA GROQ "https://console.groq.com/" */
-        },
-        body: JSON.stringify({
-            "model": "llama-3.3-70b-versatile",
-            "messages": [
-                {
-                    "role": "user",
-                    "content": textarea
-                },
-                {
-                    "role": "system",
-                    "content": prompt
-                },
-            ],
-        }),
-    });
+        if (!resposta.ok) {
+            throw new Error(dados.error?.message || "Erro desconhecido na API do servidor");
+        }
 
-    let dados = await resposta.json()
-    let resultado = dados.choices[0].message.content
+        // A estrutura de leitura do resultado final da Groq continua igualzinha
+        let resultado = dados.choices[0].message.content;
 
-    let espacoCodigo = document.querySelector(".bloco-codigo")
-    let espacoSite = document.querySelector(".bloco-site")
+        espacoCodigo.textContent = resultado;
+        espacoSite.srcdoc = resultado;
 
-    espacoCodigo.textContent = resultado
-    espacoSite.srcdoc = resultado
-
+    } catch (erro) {
+        console.error("Erro ao gerar:", erro);
+        espacoCodigo.textContent = "Ops! Ocorreu um erro ao gerar o código através do servidor.";
+    }
 }
 
 /* acima cod que funciona com groq */
